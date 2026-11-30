@@ -11,7 +11,7 @@ const missionList = document.querySelector('#team-missions')
 const badgeEl = document.querySelector('#home-attr-badge')
 const attrCards = [...document.querySelectorAll('.attr-card')]
 const carouselEl = document.querySelector('#attr-carousel')
-const statusEl = document.querySelector('#attr-status')
+const attrStatusEl = document.querySelector('#attr-status')
 const navButtons = [...document.querySelectorAll('.attr-carousel__nav')]
 const SWIPE_PX = 40
 let activeIndex = 0
@@ -134,7 +134,7 @@ const setCarouselIndex = (next) => {
         else card.removeAttribute('aria-current')
     })
     const front = attrCards[activeIndex]
-    if (statusEl && front) statusEl.textContent = `${front.querySelector('.attr-card__name')?.textContent || ''}が手前です`
+    if (attrStatusEl && front) attrStatusEl.textContent = `${front.querySelector('.attr-card__name')?.textContent || ''}が手前です`
 }
 
 const rotateCarousel = (step) => {
