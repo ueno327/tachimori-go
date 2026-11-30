@@ -1,4 +1,4 @@
-const TARGET_URL = './image-targets/%E6%9C%AA%E6%9D%A5%E5%9E%8BR%E5%9B%9E%E8%B7%AF%E3%82%A8%E3%83%B3%E3%83%95%E3%82%99%E3%83%AC%E3%83%A0.json'
+const TARGET_URL = './image-targets/emblem.json'
 const MODEL_URL = 'assets/character.glb?v=3'
 const REST_POSE = {
     position: [0, -1.68, 1],

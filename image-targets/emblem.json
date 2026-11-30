@@ -1,0 +1,24 @@
+{
+  "type": "PLANAR",
+  "properties": {
+    "top": 0,
+    "left": 156,
+    "width": 940,
+    "height": 1254,
+    "isRotated": false,
+    "originalWidth": 1254,
+    "originalHeight": 1254
+  },
+  "imagePath": "image-targets/emblem_luminance.png",
+  "metadata": null,
+  "name": "未来型R回路エンブレム",
+  "resources": {
+    "originalImage": "emblem_original.png",
+    "croppedImage": "emblem_cropped.png",
+    "thumbnailImage": "emblem_thumbnail.png",
+    "luminanceImage": "emblem_luminance.png"
+  },
+  "created": 1792128772537,
+  "updated": 1792128772537,
+  "loadAutomatically": true
+}
