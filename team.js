@@ -63,6 +63,15 @@ const renderMissions = (missions) => {
     }))
 }
 
+const enterAttribute = (selected, missions = []) => {
+    applyAttributeTheme(selected.key)
+    if (badgeEl) badgeEl.textContent = `所属  ${selected.name}`
+    renderMissions(missions)
+    setTutorial(false)
+    window.ritEnterHome?.()
+    return true
+}
+
 const loadTeam = async () => {
     showTeamMessage('')
     if (isTutorialPreview) {
@@ -70,34 +79,50 @@ const loadTeam = async () => {
         setTutorial(true)
         return false
     }
+    const localSelected = attributeByCode(readLocalAttribute()?.code)
+    if (localSelected) {
+        enterAttribute(localSelected)
+        fetchMyTeam().then(async ({data: team}) => {
+            if (!team?.id) return
+            const missions = await fetchTeamMissions(team.id)
+            if (badgeEl) badgeEl.textContent = `所属  ${localSelected.name}`
+            renderMissions(missions.data || [])
+        }).catch(() => {})
+        return true
+    }
     const {data: team, error} = await fetchMyTeam()
-    if (error || !team) {
+    const selected = attributeByCode(team?.join_code)
+    if (!selected) {
         applyAttributeTheme(null)
         setTutorial(true)
         if (error) showTeamMessage('属性を読み込めなかった。もう一度選んでみて')
         return false
     }
-    const selected = attributeByCode(team.join_code)
-    applyAttributeTheme(selected?.key || null)
-    if (badgeEl) badgeEl.textContent = selected ? `所属  ${selected.name}` : ''
-    const missions = await fetchTeamMissions(team.id)
-    renderMissions(missions.data || [])
-    setTutorial(false)
-    return true
+    writeLocalAttribute(selected)
+    const missions = team?.id ? await fetchTeamMissions(team.id) : {data: []}
+    return enterAttribute(selected, missions.data || [])
 }
 
 for (const card of attrCards) {
     card.addEventListener('click', async () => {
         if (isTutorialPreview) return
+        const selected = attributeByCode(card.dataset.code)
+        if (!selected) return
+        writeLocalAttribute(selected)
+        enterAttribute(selected)
         attrCards.forEach((item) => { item.disabled = true })
-        const {error} = await joinTeam(card.dataset.code)
-        attrCards.forEach((item) => { item.disabled = false })
-        if (error) {
-            showTeamMessage('属性に参加できなかった')
-            return
+        try {
+            await joinTeam(selected.code)
+            const {data: team} = await fetchMyTeam()
+            if (team?.id) {
+                const missions = await fetchTeamMissions(team.id)
+                renderMissions(missions.data || [])
+            }
+        } catch {
+            // 通信に失敗しても、選んだ属性でホームへ進む
+        } finally {
+            attrCards.forEach((item) => { item.disabled = false })
         }
-        const ready = await loadTeam()
-        if (ready) window.ritEnterHome?.()
     })
 }
 

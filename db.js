@@ -1,6 +1,7 @@
 const DEVICE_KEY = 'rit-device-id'
 const DEX_KEY = 'rit-dex-entries'
 const STATS_KEY = 'rit-character-stats'
+const ATTR_KEY = 'rit-attribute'
 const SUPABASE_URL = 'https://vfajjrwlzyfixmwqthaj.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_KSTzf-G8swB1G7mD6X1L3Q_gk4-2y_h'
 
@@ -207,11 +208,27 @@ const createTeam = async (name) => {
     }
 }
 
+const readLocalAttribute = () => {
+    try {
+        return JSON.parse(localStorage.getItem(ATTR_KEY) || '') || null
+    } catch {
+        return null
+    }
+}
+
+const writeLocalAttribute = (attribute) => {
+    localStorage.setItem(ATTR_KEY, JSON.stringify(attribute))
+}
+
 const joinTeam = async (code) => {
     if (!db) return {data: null, error: {message: 'db missing'}}
     try {
         const result = await withTimeout(
-            db.rpc('join_team_by_code', {p_code: code.trim()}),
+            db.rpc('join_team_by_code', {
+                p_code: code.trim(),
+                p_device_id: deviceId(),
+            }),
+            4000,
         )
         return result
     } catch (error) {
