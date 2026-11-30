@@ -7,7 +7,7 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Yuji+Mai&family=Yuji+Syuku&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="style.css?v=42">
+        <link rel="stylesheet" href="style.css?v=43">
     </head>
     <body class="in-tutorial">
         <!-- 属性チュートリアル（初回だけ） -->
@@ -64,7 +64,12 @@
 
                 <section class="home-recent" aria-label="最近見つけたリツモン">
                     <h2 class="home-section-title">最近見つけたリツモン</h2>
-                    <ul class="home-recent__list" id="home-recent"></ul>
+                    <ul class="home-recent__list" id="home-recent" aria-busy="true">
+                        <li class="home-recent__item is-loading"></li>
+                        <li class="home-recent__item is-loading"></li>
+                        <li class="home-recent__item is-loading"></li>
+                        <li class="home-recent__item is-loading"></li>
+                    </ul>
                     <p class="home-hint" id="home-hint">読み込み中</p>
                 </section>
 
@@ -122,7 +127,7 @@
 
         <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
         <script src="db.js?v=31"></script>
-        <script src="dex.js?v=21"></script>
+        <script src="dex.js?v=22"></script>
         <script src="team.js?v=35"></script>
         <script src="app.js?v=35"></script>
     </body>

@@ -137,6 +137,20 @@ body.has-bottom-nav .screen-main {
     line-height: 1;
     color: rgba(26, 26, 26, 0.22);
 }
+.home-recent__item.is-loading {
+    background: linear-gradient(100deg, #ececef 20%, #f8f8fa 42%, #ececef 64%);
+    background-size: 220% 100%;
+    animation: home-shimmer 1.25s ease-in-out infinite;
+}
+@keyframes home-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .home-recent__item.is-loading {
+        animation: none;
+    }
+}
 .home-recent__item.is-found {
     border: 2px solid var(--app-accent, #ffb15a);
     background: #fff;

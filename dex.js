@@ -95,6 +95,7 @@ const renderHome = (entries) => {
     progressBarEl.style.width = `${Math.min(100, percent)}%`
 
     const recent = [...entries].reverse().slice(0, RECENT_SLOTS)
+    recentList.removeAttribute('aria-busy')
     recentList.replaceChildren(...Array.from({length: RECENT_SLOTS}, (_, index) => {
         const item = document.createElement('li')
         const entry = recent[index]
