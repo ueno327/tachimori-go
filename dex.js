@@ -18,26 +18,9 @@ const showEntries = (entries) => {
         showMessage('まだ集めていない')
         return
     }
-    const modelByCharacter = {
-        emblem: 'assets/character.glb',
-    }
     list.replaceChildren(...entries.map((entry) => {
         const item = document.createElement('li')
         const card = document.createElement('article')
-        const modelUrl = modelByCharacter[entry.character_id]
-        if (modelUrl) {
-            card.classList.add('has-model')
-            const portrait = document.createElement('canvas')
-            portrait.className = 'portrait'
-            portrait.dataset.model = modelUrl
-            portrait.setAttribute('aria-label', entry.characters?.name || 'キャラクター')
-            card.append(portrait)
-            if (window.ritMountPortrait) window.ritMountPortrait(portrait)
-            else {
-                window.ritPortraits = window.ritPortraits || []
-                window.ritPortraits.push(portrait)
-            }
-        }
         const name = document.createElement('h2')
         name.textContent = entry.characters?.name || entry.character_id
         const summary = document.createElement('p')
@@ -53,15 +36,23 @@ const showEntries = (entries) => {
     }))
 }
 
-Promise.all([fetchDexEntries(), fetchAllStats()]).then(([entriesResult, statsResult]) => {
-    if (entriesResult.error || statsResult.error) {
-        countEl.textContent = ''
-        showMessage('図鑑を読み込めなかった')
-        return
-    }
-    const satietyById = new Map((statsResult.data || []).map((row) => [row.character_id, row.satiety]))
-    showEntries((entriesResult.data || []).map((entry) => ({
-        ...entry,
-        satiety: satietyById.get(entry.character_id) ?? 0,
-    })))
-})
+const loadDex = () => {
+    if (!countEl || !list) return Promise.resolve()
+    countEl.textContent = '読み込み中'
+    list.replaceChildren()
+    return Promise.all([fetchDexEntries(), fetchAllStats()]).then(([entriesResult, statsResult]) => {
+        if (entriesResult.error || statsResult.error) {
+            countEl.textContent = ''
+            showMessage('図鑑を読み込めなかった')
+            return
+        }
+        const satietyById = new Map((statsResult.data || []).map((row) => [row.character_id, row.satiety]))
+        showEntries((entriesResult.data || []).map((entry) => ({
+            ...entry,
+            satiety: satietyById.get(entry.character_id) ?? 0,
+        })))
+    })
+}
+
+window.ritLoadDex = loadDex
+if (!document.querySelector('#dex-screen')) loadDex()

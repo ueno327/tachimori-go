@@ -195,6 +195,15 @@ window.ritFeed = async () => {
 
 feedButton.addEventListener('click', () => window.ritFeed())
 
+const dexScreen = document.querySelector('#dex-screen')
+document.querySelector('#dex-open')?.addEventListener('click', () => {
+    dexScreen.hidden = false
+    window.ritLoadDex?.()
+})
+document.querySelector('#dex-back')?.addEventListener('click', () => {
+    dexScreen.hidden = true
+})
+
 const buildScene = (targetName) => ({
     objects: {
         [CAMERA_ID]: {

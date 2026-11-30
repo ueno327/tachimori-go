@@ -87,7 +87,73 @@ dd { margin: 0; }
 .dex-link {
     display: block;
     margin-top: 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
     color: #ffd27a;
     font-size: 15px;
     font-weight: 700;
+}
+#dex-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    overflow: auto;
+    background: #111;
+    pointer-events: auto;
+}
+#dex-screen[hidden] {
+    display: none;
+}
+#dex-screen main {
+    box-sizing: border-box;
+    max-width: 28rem;
+    margin: 0 auto;
+    padding:
+        calc(20px + env(safe-area-inset-top))
+        16px
+        calc(24px + env(safe-area-inset-bottom));
+}
+#dex-back {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #ffd27a;
+    font-weight: 700;
+    font-size: 16px;
+}
+#dex-screen h1 {
+    margin: 18px 0 6px;
+    font-size: 28px;
+}
+#count {
+    margin: 0 0 18px;
+    color: rgba(255, 255, 255, 0.72);
+}
+#dex {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+}
+#dex article {
+    background: #1c1c1c;
+    border-radius: 16px;
+    padding: 16px;
+}
+#dex h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+}
+#dex p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.78);
+    line-height: 1.5;
+}
+#dex time {
+    display: block;
+    margin-top: 10px;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 13px;
 }
