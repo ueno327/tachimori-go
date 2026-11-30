@@ -191,42 +191,45 @@ body.has-bottom-nav .screen-main {
         calc(32px + env(safe-area-inset-bottom));
 }
 .attr-gate__kicker {
-    margin: 0 0 10px;
+    margin: 0 0 14px;
     color: #8a8a8e;
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.28em;
 }
 .attr-gate__title {
-    margin: 0 0 10px;
+    margin: 0 0 16px;
     font-size: 30px;
     font-weight: 800;
+    line-height: 1.3;
     letter-spacing: 0.04em;
 }
 .attr-gate__lead,
 .team-message {
-    margin: 0 0 12px;
+    margin: 0 0 22px;
     color: rgba(26, 26, 26, 0.62);
     font-size: 15px;
-    line-height: 1.7;
+    line-height: 1.9;
 }
 .team-message:empty {
     margin-bottom: 0;
 }
 .attr-carousel {
-    --attr-card-w: 176px;
-    --attr-card-h: 168px;
+    --attr-card-w: 192px;
+    --attr-card-h: 200px;
     display: grid;
     grid-template-columns: 36px 1fr 36px;
     align-items: center;
     gap: 4px;
-    margin: 8px 0 12px;
+    margin: 32px 0 0;
+    padding-bottom: 12px;
     user-select: none;
     -webkit-user-select: none;
 }
 .attr-carousel__viewport {
     position: relative;
-    height: 260px;
+    height: 300px;
+    padding-bottom: 8px;
     perspective: 900px;
     transform-style: preserve-3d;
     overflow: visible;
@@ -263,7 +266,7 @@ body.has-bottom-nav .screen-main {
     cursor: pointer;
 }
 .attr-carousel__hint {
-    margin: 0;
+    margin: 44px 0 0;
     color: rgba(26, 26, 26, 0.5);
     font-size: 13px;
     text-align: center;
@@ -272,16 +275,15 @@ body.has-bottom-nav .screen-main {
 .attr-card {
     position: absolute;
     left: 50%;
-    top: 54%;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-end;
-    gap: 6px;
+    top: 70%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 1fr auto;
+    align-items: end;
     width: var(--attr-card-w);
     height: var(--attr-card-h);
     margin: calc(var(--attr-card-h) / -2) 0 0 calc(var(--attr-card-w) / -2);
-    padding: 22px 22px 18px;
+    padding: 16px 14px 14px 18px;
     border: 0;
     border-radius: 18px;
     color: #fff;
@@ -312,10 +314,25 @@ body.has-bottom-nav .screen-main {
     transform: translateX(0) translateZ(48px) rotateY(0deg) scale(1);
 }
 .attr-card__name {
-    font-size: 40px;
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    align-self: end;
+    margin: 0 0 14px 10px;
+    font-size: 72px;
     font-weight: 400;
     line-height: 1;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.02em;
+    text-shadow:
+        0 1px 0 rgba(0, 0, 0, 0.18),
+        0 4px 14px rgba(0, 0, 0, 0.22);
+    -webkit-text-stroke: 0.4px rgba(255, 255, 255, 0.38);
+}
+.attr-card.is-front .attr-card__name {
+    font-size: 88px;
+    text-shadow:
+        0 1px 0 rgba(0, 0, 0, 0.22),
+        0 6px 18px rgba(0, 0, 0, 0.28);
 }
 .attr-card[data-key="flame"] .attr-card__name {
     font-family: "Yuji Boku", cursive;
@@ -327,9 +344,10 @@ body.has-bottom-nav .screen-main {
     font-family: "Yuji Mai", cursive;
 }
 .home-attr-name {
-    font-size: 1.35em;
+    font-size: 1.75em;
     font-weight: 400;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.04em;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
 }
 body.attr-flame .home-attr-name {
     font-family: "Yuji Boku", cursive;
@@ -341,9 +359,21 @@ body.attr-leaf .home-attr-name {
     font-family: "Yuji Mai", cursive;
 }
 .attr-card__copy {
-    font-size: 13px;
-    letter-spacing: 0.08em;
-    color: rgba(255, 255, 255, 0.88);
+    grid-column: 2;
+    grid-row: 1 / -1;
+    justify-self: end;
+    align-self: center;
+    margin: 0 6px 0 0;
+    font-size: 14px;
+    line-height: 2.1;
+    letter-spacing: 0.24em;
+    color: rgba(255, 255, 255, 0.9);
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+}
+.attr-card__copy-em {
+    font-size: 1.28em;
+    letter-spacing: 0.16em;
 }
 .attr-card[data-key="flame"] {
     background: #e3262b;
