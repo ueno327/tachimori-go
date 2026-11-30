@@ -1,0 +1,24 @@
+{
+  "type": "PLANAR",
+  "properties": {
+    "top": 0,
+    "left": 156,
+    "width": 940,
+    "height": 1254,
+    "isRotated": false,
+    "originalWidth": 1254,
+    "originalHeight": 1254
+  },
+  "imagePath": "image-targets/未来型R回路エンブレム_luminance.png",
+  "metadata": null,
+  "name": "未来型R回路エンブレム",
+  "resources": {
+    "originalImage": "未来型R回路エンブレム_original.png",
+    "croppedImage": "未来型R回路エンブレム_cropped.png",
+    "thumbnailImage": "未来型R回路エンブレム_thumbnail.png",
+    "luminanceImage": "未来型R回路エンブレム_luminance.png"
+  },
+  "created": 1792128772537,
+  "updated": 1792128772537,
+  "loadAutomatically": true
+}
