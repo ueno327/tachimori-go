@@ -38,6 +38,15 @@ article {
     background: #1c1c1c;
     border-radius: 16px;
     padding: 16px;
+    overflow: hidden;
+}
+.portrait {
+    display: block;
+    width: calc(100% + 32px);
+    height: 220px;
+    margin: 0 -16px 14px;
+    object-fit: cover;
+    background: #141414;
 }
 h2 {
     margin: 0 0 6px;

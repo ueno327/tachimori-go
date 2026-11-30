@@ -18,9 +18,20 @@ const showEntries = (entries) => {
         showMessage('まだ集めていない')
         return
     }
+    const portraits = {
+        emblem: 'assets/emblem-portrait.jpg',
+    }
     list.replaceChildren(...entries.map((entry) => {
         const item = document.createElement('li')
         const card = document.createElement('article')
+        const portraitUrl = portraits[entry.character_id]
+        if (portraitUrl) {
+            const portrait = document.createElement('img')
+            portrait.className = 'portrait'
+            portrait.src = portraitUrl
+            portrait.alt = entry.characters?.name || entry.character_id
+            card.append(portrait)
+        }
         const name = document.createElement('h2')
         name.textContent = entry.characters?.name || entry.character_id
         const summary = document.createElement('p')
