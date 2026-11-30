@@ -153,15 +153,19 @@ window.ritPlayCatch = startCatch
 window.ritStopCatch = stopCatch
 
 const addToDex = async (characterId) => {
-    const {error} = await db.from('dex_entries').insert({
-        device_id: deviceId(),
-        character_id: characterId,
-    })
-    if (error && error.code !== '23505') {
-        flash('図鑑に追加できなかった')
-        return
+    const local = saveDexEntryLocal(characterId)
+    if (db) {
+        const {error} = await db.from('dex_entries').insert({
+            device_id: deviceId(),
+            character_id: characterId,
+        })
+        if (error && error.code !== '23505') console.warn(error)
+        else if (error) {
+            flash('図鑑に登録済み')
+            return
+        }
     }
-    if (error) {
+    if (local.duplicate) {
         flash('図鑑に登録済み')
         return
     }
@@ -404,12 +408,16 @@ const loadScript = (src, attrs = {}) => new Promise((resolve, reject) => {
     document.head.appendChild(script)
 })
 
-const waitForXR8 = () => new Promise((resolve) => {
+const waitForXR8 = () => new Promise((resolve, reject) => {
     if (window.XR8) {
         resolve()
         return
     }
-    window.addEventListener('xrloaded', resolve, {once: true})
+    const timer = setTimeout(() => reject(new Error('XRの起動がタイムアウトした')), 20000)
+    window.addEventListener('xrloaded', () => {
+        clearTimeout(timer)
+        resolve()
+    }, {once: true})
 })
 
 const pauseCamera = () => {
@@ -455,11 +463,7 @@ const startCamera = async () => {
             dataset: {preloadChunks: 'slam'},
         })
         await waitForXR8()
-        await loadScript('https://cdn.jsdelivr.net/npm/@8thwall/landing-page@1/dist/landing-page.js', {
-            crossOrigin: 'anonymous',
-        })
         XR8.XrController.configure({imageTargetData: [target]})
-        if (window.LandingPage) XR8.addCameraPipelineModule(LandingPage.pipelineModule())
         if (!componentsReady) {
             registerComponents()
             componentsReady = true
