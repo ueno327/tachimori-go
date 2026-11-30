@@ -19,7 +19,7 @@ const showEntries = (entries) => {
         return
     }
     const portraits = {
-        emblem: 'assets/emblem-portrait.jpg',
+        ...CHARACTER_PORTRAITS,
     }
     list.replaceChildren(...entries.map((entry) => {
         const item = document.createElement('li')
@@ -67,3 +67,60 @@ const loadDex = () => {
 
 window.ritLoadDex = loadDex
 if (!document.querySelector('#dex-screen')) loadDex()
+
+const recentList = document.querySelector('#home-recent')
+const foundCountEl = document.querySelector('#home-found-count')
+const totalCountEl = document.querySelector('#home-total-count')
+const percentEl = document.querySelector('#home-progress-percent')
+const progressBarEl = document.querySelector('#home-progress-bar')
+const hintEl = document.querySelector('#home-hint')
+const RECENT_SLOTS = 4
+
+const storyHint = (entries) => {
+    if (!entries.length) return STORY_HINTS.empty
+    if (entries.length >= RITSUMON_TOTAL) return STORY_HINTS.complete
+    const found = new Set(entries.map((entry) => entry.character_id))
+    const unfound = LOCAL_CHARACTERS.find((row) => !found.has(row.id))
+    return unfound?.hint || 'まだ名前のない気配が、校舎のどこかで息をしている。'
+}
+
+const renderHome = (entries) => {
+    if (!recentList) return
+    const found = entries.length
+    const total = RITSUMON_TOTAL
+    const percent = total ? Math.round((found / total) * 100) : 0
+    foundCountEl.textContent = String(found)
+    totalCountEl.textContent = String(total)
+    percentEl.textContent = `${percent}%`
+    progressBarEl.style.width = `${Math.min(100, percent)}%`
+
+    const recent = [...entries].reverse().slice(0, RECENT_SLOTS)
+    recentList.replaceChildren(...Array.from({length: RECENT_SLOTS}, (_, index) => {
+        const item = document.createElement('li')
+        const entry = recent[index]
+        item.className = 'home-recent__item' + (entry ? ' is-found' : '')
+        if (entry) {
+            const portraitUrl = CHARACTER_PORTRAITS[entry.character_id]
+            if (portraitUrl) {
+                const img = document.createElement('img')
+                img.src = portraitUrl
+                img.alt = entry.characters?.name || entry.character_id
+                item.append(img)
+            }
+        } else {
+            const mark = document.createElement('span')
+            mark.className = 'home-recent__placeholder'
+            mark.setAttribute('aria-hidden', 'true')
+            mark.textContent = '?'
+            item.append(mark)
+        }
+        return item
+    }))
+    hintEl.textContent = storyHint(entries)
+}
+
+const loadHome = () => fetchDexEntries().then((result) => {
+    renderHome(result.data || [])
+})
+
+window.ritLoadHome = loadHome

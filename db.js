@@ -4,14 +4,26 @@ const STATS_KEY = 'rit-character-stats'
 const SUPABASE_URL = 'https://vfajjrwlzyfixmwqthaj.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_KSTzf-G8swB1G7mD6X1L3Q_gk4-2y_h'
 
+const RITSUMON_TOTAL = 50
+
+const CHARACTER_PORTRAITS = {
+    emblem: 'assets/emblem-portrait.jpg',
+}
+
 const LOCAL_CHARACTERS = [
     {
         id: 'emblem',
         name: '未来型R回路エンブレム',
         summary: '',
         marker_name: '未来型R回路エンブレム',
+        hint: '校章が灯るたび、誰かが残した未来の設計図が、静かに目を覚ます。',
     },
 ]
+
+const STORY_HINTS = {
+    empty: '放課後の廊下が、まだ誰かの名前を呼んでいる。その声の先に、最初のリツモンがいる。',
+    complete: '図鑑のページは、ひとまず閉じられた。次の物語は、まだ白紙のまま待っている。',
+}
 
 const nfc = (value) => String(value || '').normalize('NFC')
 
@@ -134,6 +146,128 @@ const fetchAllStats = async () => {
         }
     }
     return {data: localStats(), error: null}
+}
+
+const makeJoinCode = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+    return Array.from({length: 6}, () => chars[Math.floor(Math.random() * chars.length)]).join('')
+}
+
+const fetchMyTeam = async () => {
+    if (!db) return {data: null, error: {message: 'db missing'}}
+    try {
+        const result = await withTimeout(
+            db.from('team_members')
+                .select('team_id, teams(id, name, join_code)')
+                .eq('device_id', deviceId())
+                .maybeSingle(),
+        )
+        if (result.error) return result
+        return {data: result.data?.teams || null, error: null}
+    } catch (error) {
+        return {data: null, error}
+    }
+}
+
+const createTeam = async (name) => {
+    if (!db) return {data: null, error: {message: 'db missing'}}
+    const trimmed = name.trim()
+    if (!trimmed) return {data: null, error: {message: 'name empty'}}
+    try {
+        let team = null
+        let lastError = null
+        for (let i = 0; i < 5; i += 1) {
+            const inserted = await withTimeout(
+                db.from('teams')
+                    .insert({
+                        name: trimmed.slice(0, 40),
+                        join_code: makeJoinCode(),
+                        created_by: deviceId(),
+                    })
+                    .select('id, name, join_code')
+                    .single(),
+            )
+            if (!inserted.error) {
+                team = inserted.data
+                break
+            }
+            lastError = inserted.error
+        }
+        if (!team) return {data: null, error: lastError}
+        const member = await withTimeout(
+            db.from('team_members').upsert({
+                device_id: deviceId(),
+                team_id: team.id,
+            }),
+        )
+        if (member.error) return {data: null, error: member.error}
+        return {data: team, error: null}
+    } catch (error) {
+        return {data: null, error}
+    }
+}
+
+const joinTeam = async (code) => {
+    if (!db) return {data: null, error: {message: 'db missing'}}
+    try {
+        const result = await withTimeout(
+            db.rpc('join_team_by_code', {p_code: code.trim()}),
+        )
+        return result
+    } catch (error) {
+        return {data: null, error}
+    }
+}
+
+const leaveTeam = async () => {
+    if (!db) return {error: {message: 'db missing'}}
+    try {
+        return await withTimeout(
+            db.from('team_members').delete().eq('device_id', deviceId()),
+        )
+    } catch (error) {
+        return {error}
+    }
+}
+
+const fetchTeamMissions = async (teamId) => {
+    if (!db) return {data: [], error: {message: 'db missing'}}
+    try {
+        return await withTimeout(
+            db.from('team_missions')
+                .select('id, title, story, is_done, created_at')
+                .eq('team_id', teamId)
+                .order('created_at', {ascending: true}),
+        )
+    } catch (error) {
+        return {data: [], error}
+    }
+}
+
+const addTeamMission = async (teamId, title, story) => {
+    if (!db) return {error: {message: 'db missing'}}
+    try {
+        return await withTimeout(
+            db.from('team_missions').insert({
+                team_id: teamId,
+                title: title.trim().slice(0, 80),
+                story: story.trim().slice(0, 400),
+            }),
+        )
+    } catch (error) {
+        return {error}
+    }
+}
+
+const setTeamMissionDone = async (missionId, isDone) => {
+    if (!db) return {error: {message: 'db missing'}}
+    try {
+        return await withTimeout(
+            db.from('team_missions').update({is_done: isDone}).eq('id', missionId),
+        )
+    } catch (error) {
+        return {error}
+    }
 }
 
 const saveDexEntryLocal = (characterId) => {

@@ -202,31 +202,69 @@ feedButton.addEventListener('click', () => window.ritFeed())
 const homeScreen = document.querySelector('#home')
 const hud = document.querySelector('#hud')
 const dexScreen = document.querySelector('#dex-screen')
-const scanOpen = document.querySelector('#scan-open')
+const bottomNav = document.querySelector('#bottom-nav')
+const bottomNavItems = [...document.querySelectorAll('.bottom-nav__item')]
+
+const setBottomNavVisible = (visible) => {
+    if (!bottomNav) return
+    const show = visible && !document.body.classList.contains('in-tutorial')
+    bottomNav.hidden = !show
+    document.body.classList.toggle('has-bottom-nav', show)
+}
+
+window.ritSetNavVisible = setBottomNavVisible
+window.ritEnterHome = () => showHome()
+
+const setActiveTab = (tabName) => {
+    if (bottomNav) bottomNav.dataset.tab = tabName
+    for (const button of bottomNavItems) {
+        const active = button.dataset.tab === tabName
+        button.classList.toggle('is-active', active)
+        button.setAttribute('aria-current', active ? 'page' : 'false')
+    }
+}
 
 const showHome = () => {
+    if (document.body.classList.contains('in-tutorial')) return
     pauseCamera()
     document.body.classList.remove('ar-on')
     homeScreen.hidden = false
     hud.hidden = true
     dexScreen.hidden = true
+    setBottomNavVisible(true)
+    setActiveTab('home')
     window.ritHideCharacter()
+    window.ritLoadHome?.()
 }
 
 const showDex = () => {
+    if (document.body.classList.contains('in-tutorial')) return
     pauseCamera()
     document.body.classList.remove('ar-on')
     homeScreen.hidden = true
     hud.hidden = true
     dexScreen.hidden = false
+    setBottomNavVisible(true)
+    setActiveTab('dex')
     window.ritLoadDex?.()
 }
 
-document.querySelector('#dex-open')?.addEventListener('click', showDex)
-document.querySelector('#dex-back')?.addEventListener('click', showHome)
-document.querySelector('#scan-back')?.addEventListener('click', showHome)
-scanOpen?.addEventListener('click', () => {
+const showScan = () => {
+    if (document.body.classList.contains('in-tutorial')) return
     startCamera().catch(showError)
+}
+
+for (const button of bottomNavItems) {
+    button.addEventListener('click', () => {
+        const tab = button.dataset.tab
+        if (tab === 'home') showHome()
+        else if (tab === 'dex') showDex()
+        else if (tab === 'scan') showScan()
+    })
+}
+
+window.ritLoadTeam?.().then((ready) => {
+    if (ready) showHome()
 })
 
 const buildScene = (targetName) => ({
@@ -441,13 +479,14 @@ const startCamera = async () => {
         } catch (error) {
             console.warn(error)
         }
+        setActiveTab('scan')
         statusEl.dataset.idle = 'マーカーを探しています'
         if (!tracking) statusEl.textContent = 'マーカーを探しています'
         return
     }
     if (arStarting) return
     arStarting = true
-    scanOpen.disabled = true
+    setActiveTab('scan')
 
     await Promise.all([
         loadScript('./external/runtime/runtime.js', {crossOrigin: 'anonymous'}),
@@ -474,7 +513,6 @@ const startCamera = async () => {
         if (!tracking) statusEl.textContent = 'マーカーを探しています'
     }).finally(() => {
         arStarting = false
-        scanOpen.disabled = false
     })
 }
 
@@ -484,6 +522,8 @@ const showError = (error) => {
     homeScreen.hidden = true
     dexScreen.hidden = true
     hud.hidden = false
+    setBottomNavVisible(true)
+    setActiveTab('scan')
     statusEl.textContent = '起動に失敗しました'
     flashEl.textContent = error && error.message ? error.message : String(error)
 }

@@ -1,0 +1,105 @@
+const ATTRIBUTES = [
+    {code: 'FLAME1', key: 'flame', name: '焔'},
+    {code: 'AQUA01', key: 'aqua', name: '碧'},
+    {code: 'LEAF01', key: 'leaf', name: '翠'},
+]
+const isTutorialPreview = new URLSearchParams(location.search).get('preview') === 'tutorial'
+
+const gateEl = document.querySelector('#attr-gate')
+const teamMessageEl = document.querySelector('#team-message')
+const missionList = document.querySelector('#team-missions')
+const badgeEl = document.querySelector('#home-attr-badge')
+const attrCards = [...document.querySelectorAll('.attr-card')]
+
+const attributeByCode = (code) => ATTRIBUTES.find((item) => item.code === code)
+
+const showTeamMessage = (text) => {
+    if (teamMessageEl) teamMessageEl.textContent = text || ''
+}
+
+const applyAttributeTheme = (key) => {
+    document.body.classList.remove('attr-flame', 'attr-aqua', 'attr-leaf')
+    if (key) document.body.classList.add(`attr-${key}`)
+}
+
+const setTutorial = (open) => {
+    document.body.classList.toggle('in-tutorial', open)
+    if (gateEl) gateEl.hidden = !open
+    window.ritSetNavVisible?.(!open)
+}
+
+const renderMissions = (missions) => {
+    if (!missionList) return
+    if (!missions.length) {
+        const empty = document.createElement('li')
+        empty.className = 'team-mission is-empty'
+        empty.textContent = 'この属性の物語は、まだ始まっていない。'
+        missionList.replaceChildren(empty)
+        return
+    }
+    missionList.replaceChildren(...missions.map((mission) => {
+        const item = document.createElement('li')
+        item.className = 'team-mission' + (mission.is_done ? ' is-done' : '')
+        const title = document.createElement('p')
+        title.className = 'team-mission__title'
+        title.textContent = mission.title
+        const story = document.createElement('p')
+        story.className = 'team-mission__story'
+        story.textContent = mission.story
+        const toggle = document.createElement('button')
+        toggle.type = 'button'
+        toggle.className = 'team-mission__toggle'
+        toggle.textContent = mission.is_done ? '達成済み' : '達成する'
+        toggle.addEventListener('click', async () => {
+            const {error} = await setTeamMissionDone(mission.id, !mission.is_done)
+            if (error) {
+                showTeamMessage('ミッションを更新できなかった')
+                return
+            }
+            loadTeam()
+        })
+        item.append(title, story, toggle)
+        return item
+    }))
+}
+
+const loadTeam = async () => {
+    showTeamMessage('')
+    if (isTutorialPreview) {
+        applyAttributeTheme(null)
+        setTutorial(true)
+        return false
+    }
+    const {data: team, error} = await fetchMyTeam()
+    if (error || !team) {
+        applyAttributeTheme(null)
+        setTutorial(true)
+        if (error) showTeamMessage('属性を読み込めなかった。もう一度選んでみて')
+        return false
+    }
+    const selected = attributeByCode(team.join_code)
+    applyAttributeTheme(selected?.key || null)
+    if (badgeEl) badgeEl.textContent = selected ? `所属  ${selected.name}` : ''
+    const missions = await fetchTeamMissions(team.id)
+    renderMissions(missions.data || [])
+    setTutorial(false)
+    return true
+}
+
+for (const card of attrCards) {
+    card.addEventListener('click', async () => {
+        if (isTutorialPreview) return
+        attrCards.forEach((item) => { item.disabled = true })
+        const {error} = await joinTeam(card.dataset.code)
+        attrCards.forEach((item) => { item.disabled = false })
+        if (error) {
+            showTeamMessage('属性に参加できなかった')
+            return
+        }
+        const ready = await loadTeam()
+        if (ready) window.ritEnterHome?.()
+    })
+}
+
+window.ritLoadTeam = loadTeam
+window.ritHasAttribute = () => !document.body.classList.contains('in-tutorial')

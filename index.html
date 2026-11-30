@@ -3,19 +3,69 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-        <title>Rit</title>
-        <link rel="stylesheet" href="style.css?v=11">
+        <title>立守GO</title>
+        <link rel="stylesheet" href="style.css?v=30">
     </head>
-    <body>
+    <body class="in-tutorial">
+        <!-- 属性チュートリアル（初回だけ） -->
+        <div id="attr-gate" class="attr-gate">
+            <div class="attr-gate__inner">
+                <p class="attr-gate__kicker">立守GO</p>
+                <h1 class="attr-gate__title">所属する属性を選べ</h1>
+                <p class="attr-gate__lead">選んだ属性が、これからの校舎の色になる。</p>
+                <p class="team-message" id="team-message"></p>
+                <div class="attr-grid" id="attr-grid">
+                    <button type="button" class="attr-card" data-code="FLAME1" data-key="flame">
+                        <span class="attr-card__name">焔</span>
+                        <span class="attr-card__copy">熱を追うもの</span>
+                    </button>
+                    <button type="button" class="attr-card" data-code="AQUA01" data-key="aqua">
+                        <span class="attr-card__name">碧</span>
+                        <span class="attr-card__copy">波紋を読むもの</span>
+                    </button>
+                    <button type="button" class="attr-card" data-code="LEAF01" data-key="leaf">
+                        <span class="attr-card__name">翠</span>
+                        <span class="attr-card__copy">葉の間を聴くもの</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ホーム画面 -->
         <div id="home">
-            <main>
-                <p class="home-kicker">立守GO</p>
-                <h1>マーカーを読んで集めよう</h1>
-                <p class="home-lead">カメラは探すときだけ使います。</p>
-                <button id="scan-open" type="button">探す</button>
-                <button id="dex-open" type="button">図鑑を見る</button>
+            <main class="screen-main">
+                <h1>学校に潜んでいる<br>リツモンを見つけよう!</h1>
+                <p class="home-lead">周りに注意しながら探してね!</p>
+
+                <section class="home-progress" aria-label="図鑑の進捗">
+                    <div class="home-progress__row">
+                        <p class="home-progress__label">図鑑の進捗</p>
+                        <p class="home-progress__percent" id="home-progress-percent">0%</p>
+                    </div>
+                    <p class="home-progress__count">
+                        <span id="home-found-count">0</span>
+                        <span class="home-progress__total">/ <span id="home-total-count">0</span> 体発見</span>
+                    </p>
+                    <div class="home-progress__bar" aria-hidden="true">
+                        <span id="home-progress-bar"></span>
+                    </div>
+                </section>
+
+                <section class="home-recent" aria-label="最近見つけたリツモン">
+                    <h2 class="home-section-title">最近見つけたリツモン</h2>
+                    <ul class="home-recent__list" id="home-recent"></ul>
+                    <p class="home-hint" id="home-hint">読み込み中</p>
+                </section>
+
+                <section class="home-attr" aria-label="属性ミッション">
+                    <h2 class="home-section-title">属性ミッション</h2>
+                    <p class="home-attr-badge" id="home-attr-badge"></p>
+                    <ul class="team-mission-list" id="team-missions"></ul>
+                </section>
             </main>
         </div>
+
+        <!-- 探す（カメラ）画面 -->
         <div id="hud" hidden>
             <section class="panel">
                 <p id="status">カメラを準備しています</p>
@@ -29,21 +79,40 @@
                     </dl>
                     <div class="meter" aria-hidden="true"><span id="satietyBar"></span></div>
                 </div>
-                <button class="dex-link" id="scan-back" type="button">ホームに戻る</button>
             </section>
             <button id="feed" type="button" hidden>餌をあげる</button>
         </div>
+
+        <!-- 図鑑画面 -->
         <div id="dex-screen" hidden>
-            <main>
-                <button id="dex-back" type="button">ホームに戻る</button>
+            <main class="screen-main">
                 <h1>図鑑</h1>
                 <p id="count">読み込み中</p>
                 <ul id="dex"></ul>
             </main>
         </div>
+
+        <!-- 下タブ（ホーム / 探す / 図鑑） -->
+        <nav id="bottom-nav" class="bottom-nav" data-tab="home" aria-label="メインメニュー" hidden>
+            <span class="bottom-nav__indicator" aria-hidden="true"></span>
+            <button type="button" class="bottom-nav__item is-active" data-tab="home" aria-current="page">
+                <img class="bottom-nav__icon" src="static/ホーム.png" alt="">
+                <span class="bottom-nav__label">ホーム</span>
+            </button>
+            <button type="button" class="bottom-nav__item" data-tab="scan">
+                <img class="bottom-nav__icon" src="static/探す.png" alt="">
+                <span class="bottom-nav__label">探す</span>
+            </button>
+            <button type="button" class="bottom-nav__item" data-tab="dex">
+                <img class="bottom-nav__icon" src="static/図鑑.png" alt="">
+                <span class="bottom-nav__label">図鑑</span>
+            </button>
+        </nav>
+
         <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
         <script src="db.js"></script>
-        <script src="dex.js?v=11"></script>
-        <script src="app.js?v=11"></script>
+        <script src="dex.js?v=21"></script>
+        <script src="team.js?v=21"></script>
+        <script src="app.js?v=28"></script>
     </body>
 </html>
