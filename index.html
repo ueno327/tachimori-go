@@ -4,7 +4,10 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <title>立守GO</title>
-        <link rel="stylesheet" href="style.css?v=30">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Yuji+Mai&family=Yuji+Syuku&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="style.css?v=34">
     </head>
     <body class="in-tutorial">
         <!-- 属性チュートリアル（初回だけ） -->
@@ -14,20 +17,28 @@
                 <h1 class="attr-gate__title">所属する属性を選べ</h1>
                 <p class="attr-gate__lead">選んだ属性が、これからの校舎の色になる。</p>
                 <p class="team-message" id="team-message"></p>
-                <div class="attr-grid" id="attr-grid">
-                    <button type="button" class="attr-card" data-code="FLAME1" data-key="flame">
-                        <span class="attr-card__name">焔</span>
-                        <span class="attr-card__copy">熱を追うもの</span>
-                    </button>
-                    <button type="button" class="attr-card" data-code="AQUA01" data-key="aqua">
-                        <span class="attr-card__name">碧</span>
-                        <span class="attr-card__copy">波紋を読むもの</span>
-                    </button>
-                    <button type="button" class="attr-card" data-code="LEAF01" data-key="leaf">
-                        <span class="attr-card__name">翠</span>
-                        <span class="attr-card__copy">葉の間を聴くもの</span>
-                    </button>
+                <div class="attr-carousel" id="attr-carousel">
+                    <button type="button" class="attr-carousel__nav" data-dir="-1" aria-label="前の属性">‹</button>
+                    <div class="attr-carousel__viewport">
+                        <p class="attr-carousel__status" id="attr-status" aria-live="polite">焔が手前です</p>
+                        <div class="attr-carousel__stage" id="attr-stage">
+                            <button type="button" class="attr-card is-front" data-code="FLAME1" data-key="flame" data-index="0" aria-current="true">
+                                <span class="attr-card__name">焔</span>
+                                <span class="attr-card__copy">熱を追うもの</span>
+                            </button>
+                            <button type="button" class="attr-card is-right" data-code="AQUA01" data-key="aqua" data-index="1" tabindex="-1">
+                                <span class="attr-card__name">碧</span>
+                                <span class="attr-card__copy">波紋を読むもの</span>
+                            </button>
+                            <button type="button" class="attr-card is-left" data-code="LEAF01" data-key="leaf" data-index="2" tabindex="-1">
+                                <span class="attr-card__name">翠</span>
+                                <span class="attr-card__copy">葉の間を聴くもの</span>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="button" class="attr-carousel__nav" data-dir="1" aria-label="次の属性">›</button>
                 </div>
+                <p class="attr-carousel__hint">左右にスワイプして、手前の属性を選ぶ</p>
             </div>
         </div>
 
@@ -112,7 +123,7 @@
         <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
         <script src="db.js?v=31"></script>
         <script src="dex.js?v=21"></script>
-        <script src="team.js?v=31"></script>
+        <script src="team.js?v=34"></script>
         <script src="app.js?v=28"></script>
     </body>
 </html>

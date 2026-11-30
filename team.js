@@ -10,8 +10,25 @@ const teamMessageEl = document.querySelector('#team-message')
 const missionList = document.querySelector('#team-missions')
 const badgeEl = document.querySelector('#home-attr-badge')
 const attrCards = [...document.querySelectorAll('.attr-card')]
+const carouselEl = document.querySelector('#attr-carousel')
+const statusEl = document.querySelector('#attr-status')
+const navButtons = [...document.querySelectorAll('.attr-carousel__nav')]
+const SWIPE_PX = 40
+let activeIndex = 0
+let dragStartX = null
+let didSwipe = false
 
 const attributeByCode = (code) => ATTRIBUTES.find((item) => item.code === code)
+
+const renderAttrBadge = (name) => {
+    if (!badgeEl) return
+    badgeEl.replaceChildren()
+    badgeEl.append('所属 ')
+    const mark = document.createElement('span')
+    mark.className = 'home-attr-name'
+    mark.textContent = name
+    badgeEl.append(mark)
+}
 
 const showTeamMessage = (text) => {
     if (teamMessageEl) teamMessageEl.textContent = text || ''
@@ -65,7 +82,7 @@ const renderMissions = (missions) => {
 
 const enterAttribute = (selected, missions = []) => {
     applyAttributeTheme(selected.key)
-    if (badgeEl) badgeEl.textContent = `所属  ${selected.name}`
+    renderAttrBadge(selected.name)
     renderMissions(missions)
     setTutorial(false)
     window.ritEnterHome?.()
@@ -85,7 +102,7 @@ const loadTeam = async () => {
         fetchMyTeam().then(async ({data: team}) => {
             if (!team?.id) return
             const missions = await fetchTeamMissions(team.id)
-            if (badgeEl) badgeEl.textContent = `所属  ${localSelected.name}`
+            renderAttrBadge(localSelected.name)
             renderMissions(missions.data || [])
         }).catch(() => {})
         return true
@@ -103,8 +120,70 @@ const loadTeam = async () => {
     return enterAttribute(selected, missions.data || [])
 }
 
+const setCarouselIndex = (next) => {
+    const total = attrCards.length
+    activeIndex = (next + total) % total
+    attrCards.forEach((card, index) => {
+        const offset = (index - activeIndex + total) % total
+        const front = offset === 0
+        card.classList.toggle('is-front', front)
+        card.classList.toggle('is-right', offset === 1)
+        card.classList.toggle('is-left', offset === 2)
+        card.tabIndex = front ? 0 : -1
+        if (front) card.setAttribute('aria-current', 'true')
+        else card.removeAttribute('aria-current')
+    })
+    const front = attrCards[activeIndex]
+    if (statusEl && front) statusEl.textContent = `${front.querySelector('.attr-card__name')?.textContent || ''}が手前です`
+}
+
+const rotateCarousel = (step) => {
+    setCarouselIndex(activeIndex + step)
+}
+
+const pointerX = (event) => {
+    if (event.touches && event.touches[0]) return event.touches[0].clientX
+    if (event.changedTouches && event.changedTouches[0]) return event.changedTouches[0].clientX
+    return event.clientX
+}
+
+const onDragStart = (event) => {
+    if (event.target.closest('.attr-carousel__nav')) return
+    dragStartX = pointerX(event)
+    didSwipe = false
+}
+
+const onDragEnd = (event) => {
+    if (dragStartX == null) return
+    const dx = pointerX(event) - dragStartX
+    dragStartX = null
+    if (Math.abs(dx) < SWIPE_PX) return
+    didSwipe = true
+    rotateCarousel(dx < 0 ? 1 : -1)
+}
+
+if (carouselEl) {
+    carouselEl.addEventListener('touchstart', onDragStart, {passive: true})
+    carouselEl.addEventListener('touchend', onDragEnd)
+    carouselEl.addEventListener('mousedown', onDragStart)
+    window.addEventListener('mouseup', onDragEnd)
+}
+
+for (const button of navButtons) {
+    button.addEventListener('click', (event) => {
+        event.preventDefault()
+        rotateCarousel(Number(button.dataset.dir) || 0)
+    })
+}
+
 for (const card of attrCards) {
-    card.addEventListener('click', async () => {
+    card.addEventListener('click', async (event) => {
+        if (didSwipe) {
+            didSwipe = false
+            event.preventDefault()
+            return
+        }
+        if (!card.classList.contains('is-front')) return
         if (isTutorialPreview) return
         const selected = attributeByCode(card.dataset.code)
         if (!selected) return
@@ -125,6 +204,8 @@ for (const card of attrCards) {
         }
     })
 }
+
+setCarouselIndex(0)
 
 window.ritLoadTeam = loadTeam
 window.ritHasAttribute = () => !document.body.classList.contains('in-tutorial')
