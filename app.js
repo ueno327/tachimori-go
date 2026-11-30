@@ -195,13 +195,34 @@ window.ritFeed = async () => {
 
 feedButton.addEventListener('click', () => window.ritFeed())
 
+const homeScreen = document.querySelector('#home')
+const hud = document.querySelector('#hud')
 const dexScreen = document.querySelector('#dex-screen')
-document.querySelector('#dex-open')?.addEventListener('click', () => {
+const scanOpen = document.querySelector('#scan-open')
+
+const showHome = () => {
+    pauseCamera()
+    document.body.classList.remove('ar-on')
+    homeScreen.hidden = false
+    hud.hidden = true
+    dexScreen.hidden = true
+    window.ritHideCharacter()
+}
+
+const showDex = () => {
+    pauseCamera()
+    document.body.classList.remove('ar-on')
+    homeScreen.hidden = true
+    hud.hidden = true
     dexScreen.hidden = false
     window.ritLoadDex?.()
-})
-document.querySelector('#dex-back')?.addEventListener('click', () => {
-    dexScreen.hidden = true
+}
+
+document.querySelector('#dex-open')?.addEventListener('click', showDex)
+document.querySelector('#dex-back')?.addEventListener('click', showHome)
+document.querySelector('#scan-back')?.addEventListener('click', showHome)
+scanOpen?.addEventListener('click', () => {
+    startCamera().catch(showError)
 })
 
 const buildScene = (targetName) => ({
@@ -361,33 +382,104 @@ const registerComponents = () => {
     })
 }
 
-const start = async () => {
-    const response = await fetch(TARGET_URL)
-    if (!response.ok) throw new Error(`marker json ${response.status}`)
-    const target = await response.json()
-    target.loadAutomatically = true
+let arReady = false
+let arStarting = false
+let componentsReady = false
 
-    let started = false
-    const boot = async () => {
-        if (started) return
-        started = true
-        XR8.XrController.configure({imageTargetData: [target]})
-        if (window.LandingPage) XR8.addCameraPipelineModule(LandingPage.pipelineModule())
-        registerComponents()
-        await window.ecs.application.init(buildScene(target.name))
+const loadScript = (src, attrs = {}) => new Promise((resolve, reject) => {
+    const exists = [...document.scripts].some((script) => script.src === new URL(src, location.href).href)
+    if (exists && (src.includes('xr.js') ? window.XR8 : true)) {
+        resolve()
+        return
+    }
+    const script = document.createElement('script')
+    script.src = src
+    if (attrs.crossOrigin) script.crossOrigin = attrs.crossOrigin
+    if (attrs.async) script.async = true
+    Object.entries(attrs.dataset || {}).forEach(([key, value]) => {
+        script.dataset[key] = value
+    })
+    script.onload = resolve
+    script.onerror = () => reject(new Error(`failed ${src}`))
+    document.head.appendChild(script)
+})
+
+const waitForXR8 = () => new Promise((resolve) => {
+    if (window.XR8) {
+        resolve()
+        return
+    }
+    window.addEventListener('xrloaded', resolve, {once: true})
+})
+
+const pauseCamera = () => {
+    try {
+        window.XR8?.pause?.()
+    } catch (error) {
+        console.warn(error)
+    }
+}
+
+const startCamera = async () => {
+    homeScreen.hidden = true
+    dexScreen.hidden = true
+    hud.hidden = false
+    document.body.classList.add('ar-on')
+    statusEl.textContent = 'カメラを準備しています'
+
+    if (arReady) {
+        try {
+            window.XR8?.resume?.()
+        } catch (error) {
+            console.warn(error)
+        }
         statusEl.dataset.idle = 'マーカーを探しています'
         if (!tracking) statusEl.textContent = 'マーカーを探しています'
+        return
     }
+    if (arStarting) return
+    arStarting = true
+    scanOpen.disabled = true
 
-    if (window.XR8) await boot()
-    else window.addEventListener('xrloaded', () => { boot().catch(showError) })
+    await Promise.all([
+        loadScript('./external/runtime/runtime.js', {crossOrigin: 'anonymous'}),
+        fetch(TARGET_URL).then(async (response) => {
+            if (!response.ok) throw new Error(`marker json ${response.status}`)
+            return response.json()
+        }),
+    ]).then(async ([, target]) => {
+        target.loadAutomatically = true
+        await loadScript('https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1/dist/xr.js', {
+            async: true,
+            crossOrigin: 'anonymous',
+            dataset: {preloadChunks: 'slam'},
+        })
+        await waitForXR8()
+        await loadScript('https://cdn.jsdelivr.net/npm/@8thwall/landing-page@1/dist/landing-page.js', {
+            crossOrigin: 'anonymous',
+        })
+        XR8.XrController.configure({imageTargetData: [target]})
+        if (window.LandingPage) XR8.addCameraPipelineModule(LandingPage.pipelineModule())
+        if (!componentsReady) {
+            registerComponents()
+            componentsReady = true
+        }
+        await window.ecs.application.init(buildScene(target.name))
+        arReady = true
+        statusEl.dataset.idle = 'マーカーを探しています'
+        if (!tracking) statusEl.textContent = 'マーカーを探しています'
+    }).finally(() => {
+        arStarting = false
+        scanOpen.disabled = false
+    })
 }
 
 const showError = (error) => {
     console.error(error)
     window.__bootError = error && error.stack ? error.stack : String(error)
+    homeScreen.hidden = true
+    dexScreen.hidden = true
+    hud.hidden = false
     statusEl.textContent = '起動に失敗しました'
     flashEl.textContent = error && error.message ? error.message : String(error)
 }
-
-start().catch(showError)

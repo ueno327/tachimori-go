@@ -1,14 +1,76 @@
 html, body {
     margin: 0;
     height: 100%;
-    background: #000;
+    background: #111;
     color: #fff;
     font-family: system-ui, sans-serif;
 }
-body > canvas {
+body.ar-on {
+    background: #000;
+}
+body > canvas,
+body > video {
     position: fixed;
     inset: 0;
     z-index: 0;
+}
+body:not(.ar-on) > canvas,
+body:not(.ar-on) > video {
+    display: none !important;
+}
+#home {
+    position: fixed;
+    inset: 0;
+    z-index: 15000;
+    overflow: auto;
+    background: #111;
+}
+#home[hidden] {
+    display: none;
+}
+#home main {
+    box-sizing: border-box;
+    max-width: 28rem;
+    margin: 0 auto;
+    padding:
+        calc(48px + env(safe-area-inset-top))
+        20px
+        calc(24px + env(safe-area-inset-bottom));
+}
+.home-kicker {
+    margin: 0 0 8px;
+    color: #ffd27a;
+    font-size: 15px;
+    font-weight: 700;
+}
+#home h1 {
+    margin: 0 0 10px;
+    font-size: 28px;
+}
+.home-lead {
+    margin: 0 0 28px;
+    color: rgba(255, 255, 255, 0.72);
+    line-height: 1.5;
+}
+#scan-open,
+#home #dex-open {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 999px;
+    padding: 16px 24px;
+    font-size: 18px;
+    font-weight: 700;
+}
+#scan-open {
+    margin-bottom: 12px;
+    color: #1a1208;
+    background: #ffb15a;
+}
+#home #dex-open {
+    color: #ffd27a;
+    background: transparent;
+    border: 2px solid rgba(255, 210, 122, 0.45);
 }
 #hud {
     position: fixed;
@@ -23,6 +85,9 @@ body > canvas {
         calc(16px + env(safe-area-inset-bottom));
     pointer-events: none;
     box-sizing: border-box;
+}
+#hud[hidden] {
+    display: none;
 }
 .panel, #feed {
     pointer-events: auto;

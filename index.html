@@ -4,13 +4,19 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <title>Rit</title>
-        <link rel="stylesheet" href="style.css?v=8">
-        <script crossorigin="anonymous" src="./external/runtime/runtime.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1/dist/xr.js" async crossorigin="anonymous" data-preload-chunks="slam"></script>
-        <script src="https://cdn.jsdelivr.net/npm/@8thwall/landing-page@1/dist/landing-page.js" crossorigin="anonymous"></script>
+        <link rel="stylesheet" href="style.css?v=9">
     </head>
     <body>
-        <div id="hud">
+        <div id="home">
+            <main>
+                <p class="home-kicker">立守GO</p>
+                <h1>マーカーを読んで集めよう</h1>
+                <p class="home-lead">カメラは探すときだけ使います。</p>
+                <button id="scan-open" type="button">探す</button>
+                <button id="dex-open" type="button">図鑑を見る</button>
+            </main>
+        </div>
+        <div id="hud" hidden>
             <section class="panel">
                 <p id="status">カメラを準備しています</p>
                 <p id="flash"></p>
@@ -23,13 +29,13 @@
                     </dl>
                     <div class="meter" aria-hidden="true"><span id="satietyBar"></span></div>
                 </div>
-                <button class="dex-link" id="dex-open" type="button">図鑑を見る</button>
+                <button class="dex-link" id="scan-back" type="button">ホームに戻る</button>
             </section>
             <button id="feed" type="button" hidden>餌をあげる</button>
         </div>
         <div id="dex-screen" hidden>
             <main>
-                <button id="dex-back" type="button">カメラに戻る</button>
+                <button id="dex-back" type="button">ホームに戻る</button>
                 <h1>図鑑</h1>
                 <p id="count">読み込み中</p>
                 <ul id="dex"></ul>
@@ -37,7 +43,7 @@
         </div>
         <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
         <script src="db.js"></script>
-        <script src="dex.js?v=8"></script>
-        <script src="app.js?v=8"></script>
+        <script src="dex.js?v=9"></script>
+        <script src="app.js?v=9"></script>
     </body>
 </html>
