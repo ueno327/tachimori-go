@@ -3,7 +3,9 @@ const ATTRIBUTES = [
     {code: 'AQUA01', key: 'aqua', name: '碧'},
     {code: 'LEAF01', key: 'leaf', name: '翠'},
 ]
-const isTutorialPreview = new URLSearchParams(location.search).get('preview') === 'tutorial'
+const previewParams = new URLSearchParams(location.search)
+const isTutorialPreview = previewParams.get('preview') === 'tutorial'
+const previewAttribute = ATTRIBUTES.find((item) => item.key === previewParams.get('attr'))
 
 const gateEl = document.querySelector('#attr-gate')
 const teamMessageEl = document.querySelector('#team-message')
@@ -91,6 +93,10 @@ const enterAttribute = (selected, missions = []) => {
 
 const loadTeam = async () => {
     showTeamMessage('')
+    if (previewAttribute) {
+        enterAttribute(previewAttribute)
+        return true
+    }
     if (isTutorialPreview) {
         applyAttributeTheme(null)
         setTutorial(true)
