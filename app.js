@@ -226,6 +226,7 @@ const setActiveTab = (tabName) => {
 
 const showHome = () => {
     if (document.body.classList.contains('in-tutorial')) return
+    window.ritLoadHome?.()
     pauseCamera()
     document.body.classList.remove('ar-on')
     homeScreen.hidden = false
@@ -234,7 +235,6 @@ const showHome = () => {
     setBottomNavVisible(true)
     setActiveTab('home')
     window.ritHideCharacter()
-    window.ritLoadHome?.()
 }
 
 const showDex = () => {

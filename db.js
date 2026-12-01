@@ -22,7 +22,7 @@ const LOCAL_CHARACTERS = [
 ]
 
 const STORY_HINTS = {
-    empty: '放課後の廊下が、まだ誰かの名前を呼んでいる。その声の先に、最初のリツモンがいる。',
+    empty: 'まだリツモンを見つけていない。放課後の廊下が、誰かの名前を呼んでいる——その先に、最初のリツモンがいる。',
     complete: '図鑑のページは、ひとまず閉じられた。次の物語は、まだ白紙のまま待っている。',
 }
 
@@ -58,7 +58,10 @@ const writeLocal = (key, value) => {
 const localDex = () => readLocal(DEX_KEY, [])
 const localStats = () => readLocal(STATS_KEY, [])
 
-const withTimeout = (promise, ms = 8000) => Promise.race([
+const READ_TIMEOUT_MS = 3000
+const WRITE_TIMEOUT_MS = 8000
+
+const withTimeout = (promise, ms = WRITE_TIMEOUT_MS) => Promise.race([
     promise,
     new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms)),
 ])
@@ -91,8 +94,15 @@ const fetchDexEntries = async () => {
             db.from('dex_entries')
                 .select('character_id, caught_at, characters(name, summary)')
                 .order('caught_at', {ascending: true}),
+            READ_TIMEOUT_MS,
         )
         if (result.error) return fallback
+        if (result.data?.length) {
+            writeLocal(DEX_KEY, result.data.map((entry) => ({
+                character_id: entry.character_id,
+                caught_at: entry.caught_at,
+            })))
+        }
         return result
     } catch {
         return fallback
@@ -104,6 +114,7 @@ const fetchCharacterByMarker = async (markerName) => {
         try {
             const result = await withTimeout(
                 db.from('characters').select('id, name, marker_name'),
+                READ_TIMEOUT_MS,
             )
             const hit = (result.data || []).find((row) => (
                 nfc(row.marker_name) === nfc(markerName) || row.id === markerName
@@ -125,6 +136,7 @@ const fetchCharacterStats = async (characterId) => {
                     .select('satiety, feed_count, last_fed_at')
                     .eq('character_id', characterId)
                     .maybeSingle(),
+                READ_TIMEOUT_MS,
             )
             if (!result.error) return result
         } catch {
@@ -140,6 +152,7 @@ const fetchAllStats = async () => {
         try {
             const result = await withTimeout(
                 db.from('character_stats').select('character_id, satiety, feed_count'),
+                READ_TIMEOUT_MS,
             )
             if (!result.error) return result
         } catch {
@@ -162,6 +175,7 @@ const fetchMyTeam = async () => {
                 .select('team_id, teams(id, name, join_code)')
                 .eq('device_id', deviceId())
                 .maybeSingle(),
+            READ_TIMEOUT_MS,
         )
         if (result.error) return result
         return {data: result.data?.teams || null, error: null}
@@ -255,6 +269,7 @@ const fetchTeamMissions = async (teamId) => {
                 .select('id, title, story, is_done, created_at')
                 .eq('team_id', teamId)
                 .order('created_at', {ascending: true}),
+            READ_TIMEOUT_MS,
         )
     } catch (error) {
         return {data: [], error}

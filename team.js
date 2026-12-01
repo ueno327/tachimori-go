@@ -45,6 +45,7 @@ const setTutorial = (open) => {
     document.body.classList.toggle('in-tutorial', open)
     if (gateEl) gateEl.hidden = !open
     window.ritSetNavVisible?.(!open)
+    if (!open) window.ritLoadHome?.()
 }
 
 const renderMissions = (missions) => {

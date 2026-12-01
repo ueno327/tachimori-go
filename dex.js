@@ -47,26 +47,53 @@ const showEntries = (entries) => {
     }))
 }
 
+const localHomeEntries = () => {
+    try {
+        const raw = JSON.parse(localStorage.getItem('rit-dex-entries') || '[]')
+        if (!Array.isArray(raw)) return []
+        return raw.map((entry) => ({
+            ...entry,
+            characters: LOCAL_CHARACTERS.find((row) => row.id === entry.character_id) || null,
+        }))
+    } catch {
+        return []
+    }
+}
+
+const localStatsRows = () => {
+    try {
+        const raw = JSON.parse(localStorage.getItem('rit-character-stats') || '[]')
+        return Array.isArray(raw) ? raw : []
+    } catch {
+        return []
+    }
+}
+
+const entriesWithSatiety = (entries, statsRows) => {
+    const satietyById = new Map(statsRows.map((row) => [row.character_id, row.satiety]))
+    return (entries || []).map((entry) => ({
+        ...entry,
+        satiety: satietyById.get(entry.character_id) ?? 0,
+    }))
+}
+
+const dexFingerprint = (entries) => (entries || [])
+    .map((entry) => `${entry.character_id}\0${entry.caught_at || ''}\0${entry.satiety ?? 0}`)
+    .join('\n')
+
 const loadDex = () => {
     if (!countEl || !list) return Promise.resolve()
-    countEl.textContent = '読み込み中'
-    list.replaceChildren()
+    const cached = entriesWithSatiety(localHomeEntries(), localStatsRows())
+    showEntries(cached)
+    const stamp = dexFingerprint(cached)
     return Promise.all([fetchDexEntries(), fetchAllStats()]).then(([entriesResult, statsResult]) => {
-        if (entriesResult.error || statsResult.error) {
-            countEl.textContent = ''
-            showMessage('図鑑を読み込めなかった')
-            return
-        }
-        const satietyById = new Map((statsResult.data || []).map((row) => [row.character_id, row.satiety]))
-        showEntries((entriesResult.data || []).map((entry) => ({
-            ...entry,
-            satiety: satietyById.get(entry.character_id) ?? 0,
-        })))
+        if (entriesResult.error || statsResult.error) return
+        const merged = entriesWithSatiety(entriesResult.data || [], statsResult.data || [])
+        if (dexFingerprint(merged) !== stamp) showEntries(merged)
     })
 }
 
 window.ritLoadDex = loadDex
-if (!document.querySelector('#dex-screen')) loadDex()
 
 const recentList = document.querySelector('#home-recent')
 const foundCountEl = document.querySelector('#home-found-count')
@@ -127,8 +154,24 @@ const renderHome = (entries) => {
     }
 }
 
-const loadHome = () => fetchDexEntries().then((result) => {
-    renderHome(result.data || [])
-})
+const homeFingerprint = (entries) => (entries || [])
+    .map((entry) => `${entry.character_id}\0${entry.caught_at || ''}`)
+    .join('\n')
+
+const loadHome = () => {
+    const cached = localHomeEntries()
+    renderHome(cached)
+    const stamp = homeFingerprint(cached)
+    return fetchDexEntries()
+        .then((result) => {
+            const fresh = result.data || []
+            if (homeFingerprint(fresh) !== stamp) renderHome(fresh)
+        })
+        .catch(() => {})
+}
 
 window.ritLoadHome = loadHome
+if (!document.querySelector('#dex-screen')) loadDex()
+if (document.querySelector('#home-recent') && !document.body.classList.contains('in-tutorial')) {
+    loadHome()
+}
