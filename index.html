@@ -7,7 +7,7 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Yuji+Mai&family=Yuji+Syuku&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="style.css?v=43">
+        <link rel="stylesheet" href="style.css?v=45">
     </head>
     <body class="in-tutorial">
         <!-- 属性チュートリアル（初回だけ） -->
@@ -51,11 +51,12 @@
                 <section class="home-progress" aria-label="図鑑の進捗">
                     <div class="home-progress__row">
                         <p class="home-progress__label">図鑑の進捗</p>
-                        <p class="home-progress__percent" id="home-progress-percent">0%</p>
+                        <p class="home-progress__percent" id="home-progress-percent">-</p>
                     </div>
                     <p class="home-progress__count">
-                        <span id="home-found-count">0</span>
-                        <span class="home-progress__total">/ <span id="home-total-count">0</span> 体発見</span>
+                        <span id="home-found-count">-</span>
+                        <span class="home-progress__total">/ <span id="home-total-count">-</span> 体発見</span>
+                        <span class="home-progress__nudge" id="home-progress-nudge" hidden>探すを押して冒険に出よう！</span>
                     </p>
                     <div class="home-progress__bar" aria-hidden="true">
                         <span id="home-progress-bar"></span>
@@ -70,7 +71,10 @@
                         <li class="home-recent__item is-loading"></li>
                         <li class="home-recent__item is-loading"></li>
                     </ul>
-                    <p class="home-hint" id="home-hint">読み込み中</p>
+                    <p class="home-hint is-loading" id="home-hint">
+                        <span class="home-hint__spinner" aria-hidden="true"></span>
+                        <span class="home-hint__text">読み込み中</span>
+                    </p>
                 </section>
 
                 <section class="home-attr" aria-label="属性ミッション">
@@ -115,7 +119,7 @@
                 <img class="bottom-nav__icon" src="static/ホーム.png" alt="">
                 <span class="bottom-nav__label">ホーム</span>
             </button>
-            <button type="button" class="bottom-nav__item" data-tab="scan">
+            <button type="button" class="bottom-nav__item bottom-nav__item--scan" data-tab="scan">
                 <img class="bottom-nav__icon" src="static/探す.png" alt="">
                 <span class="bottom-nav__label">探す</span>
             </button>
@@ -126,8 +130,8 @@
         </nav>
 
         <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-        <script src="db.js?v=31"></script>
-        <script src="dex.js?v=22"></script>
+        <script src="db.js?v=44"></script>
+        <script src="dex.js?v=45"></script>
         <script src="team.js?v=36"></script>
         <script src="app.js?v=35"></script>
     </body>

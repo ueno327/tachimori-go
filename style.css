@@ -60,7 +60,7 @@ body.has-bottom-nav .screen-main {
 }
 .home-lead {
     margin: 0 0 28px 10px;
-    color: rgba(26, 26, 26, 0.62);
+    color: rgba(26, 26, 26, 0.82);
     line-height: 1.5;
 }
 
@@ -86,9 +86,23 @@ body.has-bottom-nav .screen-main {
 }
 .home-progress__count {
     margin: 10px 0 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 12px;
     font-size: 28px;
     font-weight: 800;
     letter-spacing: 0.02em;
+}
+.home-progress__nudge {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--app-accent, #e3262b);
+    line-height: 1.4;
+}
+.home-progress__nudge[hidden] {
+    display: none;
 }
 .home-progress__total {
     font-size: 16px;
@@ -170,6 +184,33 @@ body.has-bottom-nav .screen-main {
     color: rgba(26, 26, 26, 0.78);
     font-size: 14px;
     line-height: 1.6;
+}
+.home-hint.is-loading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.home-hint__spinner {
+    display: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    border-top-color: var(--app-accent, #e3262b);
+    border-radius: 50%;
+    animation: home-hint-spin 0.7s linear infinite;
+    flex-shrink: 0;
+}
+.home-hint.is-loading .home-hint__spinner {
+    display: block;
+}
+@keyframes home-hint-spin {
+    to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .home-hint__spinner {
+        animation: none;
+        border-top-color: rgba(0, 0, 0, 0.25);
+    }
 }
 
 .home-attr {
@@ -454,7 +495,7 @@ body.attr-leaf {
 .team-mission {
     padding: 14px 16px;
     border-radius: 16px;
-    background: #f3f3f5;
+    background: #fbfbfc;
 }
 .team-mission.is-done {
     opacity: 0.55;
@@ -644,8 +685,8 @@ dd { margin: 0; }
   --bottom-nav-bg: #ffffff;
   --bottom-nav-shadow: 0 8px 28px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
   --bottom-nav-text: #3a3a3c;
-  --bottom-nav-text-active: #007aff;
-  --bottom-nav-active-bg: #e8e8ed;
+  --bottom-nav-text-active: #0050c8;
+  --bottom-nav-active-bg: #cfd0d6;
   --bottom-nav-icon-size: 26px;
   --bottom-nav-pill-padding: 6px;
   --bottom-nav-item-gap: 4px;
@@ -729,6 +770,19 @@ dd { margin: 0; }
 .bottom-nav__item.is-active {
   color: var(--bottom-nav-text-active);
   background: transparent;
+  font-weight: 800;
+}
+
+.bottom-nav__item--scan {
+  transform: translateY(-2px) scale(1.08);
+}
+.bottom-nav__item--scan .bottom-nav__icon {
+  width: 30px;
+  height: 30px;
+}
+.bottom-nav__item--scan .bottom-nav__label {
+  font-size: 12px;
+  font-weight: 800;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -739,20 +793,20 @@ dd { margin: 0; }
 
 body.attr-flame .bottom-nav {
   --bottom-nav-bg: #fff8f8;
-  --bottom-nav-text-active: #c51f24;
-  --bottom-nav-active-bg: rgba(227, 38, 43, 0.1);
+  --bottom-nav-text-active: #9b1218;
+  --bottom-nav-active-bg: rgba(227, 38, 43, 0.28);
   --bottom-nav-shadow: 0 8px 28px rgba(227, 38, 43, 0.08), 0 2px 8px rgba(227, 38, 43, 0.04);
 }
 body.attr-aqua .bottom-nav {
   --bottom-nav-bg: #f6f9ff;
-  --bottom-nav-text-active: #1a63d0;
-  --bottom-nav-active-bg: rgba(29, 111, 232, 0.1);
+  --bottom-nav-text-active: #0f4fb8;
+  --bottom-nav-active-bg: rgba(29, 111, 232, 0.28);
   --bottom-nav-shadow: 0 8px 28px rgba(29, 111, 232, 0.08), 0 2px 8px rgba(29, 111, 232, 0.04);
 }
 body.attr-leaf .bottom-nav {
   --bottom-nav-bg: #f6fbf7;
-  --bottom-nav-text-active: #1a853c;
-  --bottom-nav-active-bg: rgba(31, 154, 70, 0.1);
+  --bottom-nav-text-active: #146832;
+  --bottom-nav-active-bg: rgba(31, 154, 70, 0.28);
   --bottom-nav-shadow: 0 8px 28px rgba(31, 154, 70, 0.08), 0 2px 8px rgba(31, 154, 70, 0.04);
 }
 

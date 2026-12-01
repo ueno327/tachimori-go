@@ -5,7 +5,7 @@ const ATTR_KEY = 'rit-attribute'
 const SUPABASE_URL = 'https://vfajjrwlzyfixmwqthaj.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_KSTzf-G8swB1G7mD6X1L3Q_gk4-2y_h'
 
-const RITSUMON_TOTAL = 50
+const RITSUMON_TOTAL = 10
 
 const CHARACTER_PORTRAITS = {
     emblem: 'assets/emblem-portrait.jpg',

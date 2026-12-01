@@ -74,6 +74,7 @@ const totalCountEl = document.querySelector('#home-total-count')
 const percentEl = document.querySelector('#home-progress-percent')
 const progressBarEl = document.querySelector('#home-progress-bar')
 const hintEl = document.querySelector('#home-hint')
+const nudgeEl = document.querySelector('#home-progress-nudge')
 const RECENT_SLOTS = 4
 
 const storyHint = (entries) => {
@@ -93,6 +94,7 @@ const renderHome = (entries) => {
     totalCountEl.textContent = String(total)
     percentEl.textContent = `${percent}%`
     progressBarEl.style.width = `${Math.min(100, percent)}%`
+    if (nudgeEl) nudgeEl.hidden = found !== 0
 
     const recent = [...entries].reverse().slice(0, RECENT_SLOTS)
     recentList.removeAttribute('aria-busy')
@@ -117,7 +119,12 @@ const renderHome = (entries) => {
         }
         return item
     }))
-    hintEl.textContent = storyHint(entries)
+    if (hintEl) {
+        hintEl.classList.remove('is-loading')
+        const textEl = hintEl.querySelector('.home-hint__text')
+        if (textEl) textEl.textContent = storyHint(entries)
+        else hintEl.textContent = storyHint(entries)
+    }
 }
 
 const loadHome = () => fetchDexEntries().then((result) => {
