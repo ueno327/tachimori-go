@@ -7,15 +7,26 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Yuji+Mai&family=Yuji+Syuku&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="style.css?v=46">
+        <link rel="stylesheet" href="style.css?v=54">
+        <script>
+            (function () {
+                var params = new URLSearchParams(location.search)
+                var force = params.get('preview') === 'nav'
+                var skipAttrPreview = params.get('preview') === 'tutorial'
+                if (skipAttrPreview) document.documentElement.classList.add('nav-guide-done')
+                else if (!force && localStorage.getItem('rit-nav-guide') === 'done') {
+                    document.documentElement.classList.add('nav-guide-done')
+                }
+            })()
+        </script>
     </head>
     <body class="in-tutorial">
         <!-- 属性チュートリアル（初回だけ） -->
         <div id="attr-gate" class="attr-gate">
             <div class="attr-gate__inner">
                 <p class="attr-gate__kicker">立守GO</p>
-                <h1 class="attr-gate__title">所属する属性を選べ</h1>
-                <p class="attr-gate__lead">選んだ属性が、これからの校舎の色になる。</p>
+                <h1 class="attr-gate__title">参加するチームを選ぼう</h1>
+                <p class="attr-gate__lead">選んだチームでクエストが異なる</p>
                 <p class="team-message" id="team-message"></p>
                 <div class="attr-carousel" id="attr-carousel">
                     <button type="button" class="attr-carousel__nav" data-dir="-1" aria-label="前の属性">‹</button>
@@ -24,15 +35,15 @@
                         <div class="attr-carousel__stage" id="attr-stage">
                             <button type="button" class="attr-card is-front" data-code="FLAME1" data-key="flame" data-index="0" aria-current="true">
                                 <span class="attr-card__name">焔</span>
-                                <span class="attr-card__copy"><span class="attr-card__copy-em">熱</span>を追うもの</span>
+                                <span class="attr-card__copy">心に<span class="attr-card__copy-em">情熱</span>を宿すもの</span>
                             </button>
                             <button type="button" class="attr-card is-right" data-code="AQUA01" data-key="aqua" data-index="1" tabindex="-1">
                                 <span class="attr-card__name">碧</span>
-                                <span class="attr-card__copy"><span class="attr-card__copy-em">波紋</span>を読むもの</span>
+                                <span class="attr-card__copy">全てを<span class="attr-card__copy-em">俯瞰</span>するもの</span>
                             </button>
                             <button type="button" class="attr-card is-left" data-code="LEAF01" data-key="leaf" data-index="2" tabindex="-1">
                                 <span class="attr-card__name">翠</span>
-                                <span class="attr-card__copy"><span class="attr-card__copy-em">葉</span>の間を聴くもの</span>
+                                <span class="attr-card__copy">時代の<span class="attr-card__copy-em">風</span>に乗るもの</span>
                             </button>
                         </div>
                     </div>
@@ -105,6 +116,32 @@
             </main>
         </div>
 
+        <!-- 初回スプラッシュ（ロゴ） -->
+        <div id="nav-intro" class="nav-intro">
+            <img class="nav-intro__mark" src="static/RGO.png" alt="">
+        </div>
+
+        <!-- 初回ナビガイド（探す・図鑑・ホーム） -->
+        <div id="nav-guide" class="nav-guide" hidden role="dialog" aria-label="操作の案内">
+            <div class="nav-guide__veil"></div>
+            <span class="nav-guide__spot" hidden></span>
+            <img class="nav-guide__finger" src="static/指.png" alt="">
+            <p class="nav-guide__copy" data-tab="scan" hidden>
+                <strong>探す</strong>
+                カメラでリツモンを見つけよう
+            </p>
+            <p class="nav-guide__copy" data-tab="dex" hidden>
+                <strong>図鑑</strong>
+                見つけたリツモンが残る
+            </p>
+            <p class="nav-guide__copy" data-tab="home" hidden>
+                <strong>ホーム</strong>
+                進捗と最近の発見がわかる
+            </p>
+            <p class="nav-guide__hint" data-hint="next" hidden>タップしてつづける</p>
+            <p class="nav-guide__hint" data-hint="start" hidden>タップしてはじめる</p>
+        </div>
+
         <!-- 下タブ（ホーム / 探す / 図鑑） -->
         <nav id="bottom-nav" class="bottom-nav" data-tab="home" aria-label="メインメニュー" hidden>
             <span class="bottom-nav__indicator" aria-hidden="true"></span>
@@ -125,7 +162,8 @@
         <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
         <script src="db.js?v=48"></script>
         <script src="dex.js?v=48"></script>
-        <script src="team.js?v=37"></script>
-        <script src="app.js?v=37"></script>
+        <script src="team.js?v=38"></script>
+        <script src="app.js?v=38"></script>
+        <script src="guide.js?v=6"></script>
     </body>
 </html>

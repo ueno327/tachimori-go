@@ -180,7 +180,6 @@ const setBottomNavVisible = (visible) => {
 }
 
 window.ritSetNavVisible = setBottomNavVisible
-window.ritEnterHome = () => showHome()
 
 const setActiveTab = (tabName) => {
     if (bottomNav) bottomNav.dataset.tab = tabName
@@ -189,6 +188,12 @@ const setActiveTab = (tabName) => {
         button.classList.toggle('is-active', active)
         button.setAttribute('aria-current', active ? 'page' : 'false')
     }
+}
+
+window.ritSetActiveTab = setActiveTab
+window.ritEnterHome = () => {
+    showHome()
+    window.ritMaybeNavGuide?.()
 }
 
 const showHome = () => {
@@ -232,6 +237,7 @@ for (const button of bottomNavItems) {
 
 window.ritLoadTeam?.().then((ready) => {
     if (ready) showHome()
+    window.ritMaybeNavGuide?.()
 })
 
 const buildScene = (targetName) => ({
