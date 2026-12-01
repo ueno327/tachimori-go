@@ -15,15 +15,11 @@ const CAMERA_ID = 'a1000000-0000-4000-8000-000000000002'
 const TARGET_ID = 'a1000000-0000-4000-8000-000000000003'
 const CUBE_ID = 'a1000000-0000-4000-8000-000000000004'
 
-const emptyStats = () => ({satiety: 0, feed_count: 0, last_fed_at: null, saved: false})
-
 const statusEl = document.querySelector('#status')
 const flashEl = document.querySelector('#flash')
-const feedButton = document.querySelector('#feed')
 const characterPanel = document.querySelector('#character')
 
 let activeCharacter = null
-let stats = emptyStats()
 let cubeEid = 0n
 let tracking = false
 let flashTimer = 0
@@ -31,17 +27,12 @@ let catchMotion = null
 
 const renderCharacter = () => {
     characterPanel.hidden = !tracking || !activeCharacter
-    feedButton.hidden = characterPanel.hidden
     if (!tracking || !activeCharacter) {
         if (statusEl.dataset.idle) statusEl.textContent = statusEl.dataset.idle
         return
     }
     statusEl.textContent = '認識中'
     document.querySelector('#characterName').textContent = activeCharacter.name
-    document.querySelector('#feedCount').textContent = String(stats.feed_count)
-    document.querySelector('#satiety').textContent = String(stats.satiety)
-    document.querySelector('#lastFed').textContent = formatTime(stats.last_fed_at)
-    document.querySelector('#satietyBar').style.width = `${stats.satiety}%`
 }
 
 const flash = (text) => {
@@ -59,7 +50,6 @@ window.ritBindCube = (eid) => {
 window.ritHideCharacter = () => {
     tracking = false
     activeCharacter = null
-    stats = emptyStats()
     statusEl.dataset.idle = 'マーカーを探しています'
     renderCharacter()
 }
@@ -74,8 +64,6 @@ window.ritShowCharacter = async (markerName) => {
         return
     }
     activeCharacter = character
-    const {data} = await fetchCharacterStats(character.id)
-    stats = data ? {...data, saved: true} : emptyStats()
     renderCharacter()
 }
 
@@ -177,27 +165,6 @@ window.ritRecordTap = () => {
     if (!activeCharacter) return
     addToDex(activeCharacter.id)
 }
-
-window.ritFeed = async () => {
-    if (!tracking || !activeCharacter) return
-    const next = {
-        device_id: deviceId(),
-        character_id: activeCharacter.id,
-        satiety: Math.min(100, stats.satiety + 20),
-        feed_count: stats.feed_count + 1,
-        last_fed_at: new Date().toISOString(),
-    }
-    const {error} = await db.from('character_stats').upsert(next, {onConflict: 'device_id,character_id'})
-    if (error) {
-        flash('餌をあげられなかった')
-        return
-    }
-    stats = {...next, saved: true}
-    renderCharacter()
-    flash('餌をあげた')
-}
-
-feedButton.addEventListener('click', () => window.ritFeed())
 
 const homeScreen = document.querySelector('#home')
 const hud = document.querySelector('#hud')

@@ -1,6 +1,5 @@
 const DEVICE_KEY = 'rit-device-id'
 const DEX_KEY = 'rit-dex-entries'
-const STATS_KEY = 'rit-character-stats'
 const ATTR_KEY = 'rit-attribute'
 const SUPABASE_URL = 'https://vfajjrwlzyfixmwqthaj.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_KSTzf-G8swB1G7mD6X1L3Q_gk4-2y_h'
@@ -56,7 +55,11 @@ const writeLocal = (key, value) => {
 }
 
 const localDex = () => readLocal(DEX_KEY, [])
-const localStats = () => readLocal(STATS_KEY, [])
+try {
+    localStorage.removeItem('rit-character-stats')
+} catch {
+    // ignore
+}
 
 const READ_TIMEOUT_MS = 3000
 const WRITE_TIMEOUT_MS = 8000
@@ -126,40 +129,6 @@ const fetchCharacterByMarker = async (markerName) => {
     }
     const local = characterByMarker(markerName)
     return {data: local && {id: local.id, name: local.name}, error: local ? null : {message: 'character not found'}}
-}
-
-const fetchCharacterStats = async (characterId) => {
-    if (db) {
-        try {
-            const result = await withTimeout(
-                db.from('character_stats')
-                    .select('satiety, feed_count, last_fed_at')
-                    .eq('character_id', characterId)
-                    .maybeSingle(),
-                READ_TIMEOUT_MS,
-            )
-            if (!result.error) return result
-        } catch {
-            // local fallback below
-        }
-    }
-    const row = localStats().find((item) => item.character_id === characterId) || null
-    return {data: row, error: null}
-}
-
-const fetchAllStats = async () => {
-    if (db) {
-        try {
-            const result = await withTimeout(
-                db.from('character_stats').select('character_id, satiety, feed_count'),
-                READ_TIMEOUT_MS,
-            )
-            if (!result.error) return result
-        } catch {
-            // local fallback below
-        }
-    }
-    return {data: localStats(), error: null}
 }
 
 const makeJoinCode = () => {

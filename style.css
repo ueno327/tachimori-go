@@ -551,7 +551,7 @@ body.attr-leaf {
 #hud[hidden] {
     display: none;
 }
-.panel, #feed {
+.panel {
     pointer-events: auto;
 }
 .panel {
@@ -565,7 +565,7 @@ body.attr-leaf {
     font-size: 17px;
     font-weight: 700;
 }
-#character[hidden], #feed[hidden] {
+#character[hidden] {
     display: none;
 }
 #flash {
@@ -573,43 +573,6 @@ body.attr-leaf {
     min-height: 1.2em;
     color: #ffd27a;
     font-size: 14px;
-}
-dl {
-    display: grid;
-    grid-template-columns: 7.5em 1fr;
-    gap: 4px 8px;
-    margin: 0;
-    font-size: 14px;
-}
-dt { color: rgba(255, 255, 255, 0.72); }
-dd { margin: 0; }
-.meter {
-    margin-top: 10px;
-    height: 8px;
-    border-radius: 99px;
-    background: rgba(255, 255, 255, 0.2);
-    overflow: hidden;
-}
-.meter > span {
-    display: block;
-    height: 100%;
-    width: 0;
-    background: #ffb15a;
-}
-#feed {
-    align-self: center;
-    min-width: 180px;
-    border: 0;
-    border-radius: 999px;
-    padding: 14px 28px;
-    font-size: 18px;
-    font-weight: 700;
-    color: #1a1208;
-    background: #ffb15a;
-}
-#feed:disabled {
-    color: rgba(255, 255, 255, 0.7);
-    background: rgba(255, 255, 255, 0.22);
 }
 .dex-link {
     display: block;

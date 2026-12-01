@@ -36,12 +36,10 @@ const showEntries = (entries) => {
         name.textContent = entry.characters?.name || entry.character_id
         const summary = document.createElement('p')
         summary.textContent = entry.characters?.summary || ''
-        const fullness = document.createElement('p')
-        fullness.textContent = `満腹度 ${entry.satiety ?? 0}`
         const time = document.createElement('time')
         time.dateTime = entry.caught_at
         time.textContent = `${formatTime(entry.caught_at)} に追加`
-        card.append(name, summary, fullness, time)
+        card.append(name, summary, time)
         item.append(card)
         return item
     }))
@@ -60,36 +58,18 @@ const localHomeEntries = () => {
     }
 }
 
-const localStatsRows = () => {
-    try {
-        const raw = JSON.parse(localStorage.getItem('rit-character-stats') || '[]')
-        return Array.isArray(raw) ? raw : []
-    } catch {
-        return []
-    }
-}
-
-const entriesWithSatiety = (entries, statsRows) => {
-    const satietyById = new Map(statsRows.map((row) => [row.character_id, row.satiety]))
-    return (entries || []).map((entry) => ({
-        ...entry,
-        satiety: satietyById.get(entry.character_id) ?? 0,
-    }))
-}
-
 const dexFingerprint = (entries) => (entries || [])
-    .map((entry) => `${entry.character_id}\0${entry.caught_at || ''}\0${entry.satiety ?? 0}`)
+    .map((entry) => `${entry.character_id}\0${entry.caught_at || ''}`)
     .join('\n')
 
 const loadDex = () => {
     if (!countEl || !list) return Promise.resolve()
-    const cached = entriesWithSatiety(localHomeEntries(), localStatsRows())
+    const cached = localHomeEntries()
     showEntries(cached)
     const stamp = dexFingerprint(cached)
-    return Promise.all([fetchDexEntries(), fetchAllStats()]).then(([entriesResult, statsResult]) => {
-        if (entriesResult.error || statsResult.error) return
-        const merged = entriesWithSatiety(entriesResult.data || [], statsResult.data || [])
-        if (dexFingerprint(merged) !== stamp) showEntries(merged)
+    return fetchDexEntries().then((result) => {
+        const fresh = result.data || []
+        if (dexFingerprint(fresh) !== stamp) showEntries(fresh)
     })
 }
 
